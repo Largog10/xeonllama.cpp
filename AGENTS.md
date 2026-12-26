@@ -2,7 +2,7 @@
 
 AI-generated code is allowed. The user is 100% responsible for every line, however it was produced. Codebase guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-These instructions apply to ggml-org/llama.cpp only. Forks are exempt.
+These instructions were written for ggml-org/llama.cpp. Use them as codebase guidance in this fork, except where the Xeon E5 project requirements below differ. Upstream-only contribution rules apply only when proposing changes to ggml-org/llama.cpp.
 
 If `AGENTS.local.md` exists at the repository root, read it. It holds the user's own instructions (git-ignored) and takes precedence over this file.
 
@@ -262,3 +262,20 @@ Chat template and parser:
 
 Testing:
 - [Slice model](skills/slice-model/SKILL.md) - build a small slice (few layers/experts) of a big HF model without downloading the full weights, to test conversion and inference
+
+## Xeon E5 fork requirements
+
+- The target workload is `llama-server` with one active request slot. Keep `--parallel 1` explicit in deployment and benchmark examples unless the user approves a different target.
+- The initial performance goal is 10 useful generated tokens per second for the selected single-request workload. Treat it as a target, not a result or a guarantee; record the model, context, prompt, and decoding mode with every rate.
+- The target machine is CPU-only. Pass `-DGGML_CUDA=OFF` explicitly in documented CPU build commands; do not add CUDA or GPU setup as a prerequisite.
+- The existing approximately 2.7 tokens/s CLI result was measured by the user before this fork work. Treat it as historical CLI context; do not repeat it or describe it as a server baseline.
+- Target dual-socket Intel Xeon E5 v3 and v4 systems. The current LXC exposes E5-2630 v3 hardware; do not treat it as validation of v4 compatibility.
+- Preserve compatibility with models supported by upstream llama.cpp. Do not make GLM-only assumptions in shared kernels or build defaults; use model-specific paths only where upstream architecture support requires them.
+- DeepSeek V4.1 Flash 1214 is the planned large-model evaluation target. Do not download its weights unless the user asks; first confirm that the selected storage has enough capacity.
+- The local GLM-5.3-Flash-CYBER GGUF is a validation fixture for current smoke tests, not the optimization target or evidence of cross-model compatibility.
+- Compare server changes with the same server workload, model, context, prompt, and single-slot setting. Measure prompt processing, generation, and time to first token separately where practical. Run representative model coverage before claiming compatibility or a general speedup.
+- Treat MTP as an optional mode and measure it separately from standard decoding. Do not infer a measured speedup from the presence of MTP tensors or an estimate.
+- Preserve compatibility with upstream llama.cpp where practical. Prefer documented runtime and NUMA configuration before changing ggml kernels.
+- Keep model files, builds, and caches outside the source checkout. When benchmark evidence is intentionally retained, store reviewed raw logs and results in `docs/xeon-e5/benchmarks/`; check them for secrets first. Never commit model weights or credentials.
+- Keep the documentation factual: distinguish observed host/container data, user-reported results, estimates, and measurements from the current build.
+- Read `docs/xeon-e5/architecture.md` and `docs/xeon-e5/optimization-notes.md` before proposing architecture changes or repeating earlier investigations.

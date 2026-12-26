@@ -15,6 +15,15 @@
 #include <cstring>
 #include <cassert>
 #include <cstdio>  // for GGML_ASSERT
+#if defined(__linux__)
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
+#if defined(_OPENMP)
+#include <omp.h>
+#endif
 
 #include "repack.h"
 
@@ -3568,35 +3577,134 @@ static int repack_q4_0_to_q4_0_4_bl(struct ggml_tensor * t, int interleave_block
     GGML_UNUSED(data_size);
 }
 
-static int repack_q4_K_to_q4_K_8_bl(struct ggml_tensor * t, int interleave_block, const void * GGML_RESTRICT data, size_t data_size) {
-    GGML_ASSERT(t->type == GGML_TYPE_Q4_K);
-    GGML_ASSERT(interleave_block == 8 || interleave_block == 4);
+// Parallel, NUMA-row-sharded repack helper for 8-row-interleaved K-quant blocks (Q4_K, Q5_K, Q6_K).
+// When ggml_is_numa() is enabled (e.g. --numa distribute), each 2D matrix or MoE expert slice has its
+// contiguous row bands MPOL_BIND'd to matching NUMA nodes (aligned with forward_mul_mat / forward_mul_mat_id
+// contiguous thread-to-node partitioning) before the parallel write triggers page allocation.
+static int xeon_get_numa_node_count(void) {
+#if defined(__linux__)
+    static int cached_nodes = -1;
+    if (cached_nodes < 0) {
+        int n = 0;
+        struct stat st;
+        char path[64];
+        while (n < 64) {
+            snprintf(path, sizeof(path), "/sys/devices/system/node/node%d", n);
+            if (stat(path, &st) != 0) break;
+            ++n;
+        }
+        cached_nodes = n;
+    }
+    return cached_nodes;
+#else
+    return 1;
+#endif
+}
+
+static void xeon_mbind_range(void * ptr, size_t len, int node_id) {
+#if defined(__linux__) && defined(SYS_mbind)
+    if (node_id < 0 || node_id >= 64 || len == 0) {
+        return;
+    }
+    constexpr size_t page_sz = 4096;
+    uintptr_t addr = (uintptr_t) ptr;
+    uintptr_t beg  = (addr + page_sz - 1) & ~(page_sz - 1);
+    uintptr_t end  = (addr + len) & ~(page_sz - 1);
+    if (end <= beg) {
+        return;
+    }
+    unsigned long nodemask = 1UL << node_id;
+    constexpr int mpol_bind = 2;
+    syscall(SYS_mbind, (void *) beg, (unsigned long) (end - beg), mpol_bind, &nodemask, 64UL, 0UL);
+#else
+    GGML_UNUSED(ptr);
+    GGML_UNUSED(len);
+    GGML_UNUSED(node_id);
+#endif
+}
+
+template <typename SrcBlock, typename DstBlock, typename MakeFn>
+static int xeon_repack_8_bl_parallel_numa(struct ggml_tensor *       t,
+                                           int                        interleave_block,
+                                           const void * GGML_RESTRICT data,
+                                           size_t                     data_size,
+                                           MakeFn                     make_fn) {
     constexpr int nrows_interleaved = 8;
+    const int64_t nrow    = ggml_nrows(t);
+    const int64_t nblocks = t->ne[0] / QK_K;
 
-    block_q4_Kx8 * dst = (block_q4_Kx8*)t->data;
-    const block_q4_K * src = (const block_q4_K*) data;
-    block_q4_K dst_tmp[8];
-    int nrow = ggml_nrows(t);
-    int nblocks = t->ne[0] / QK_K;
-
-    GGML_ASSERT(data_size == nrow * nblocks * sizeof(block_q4_K));
+    GGML_ASSERT(data_size == (size_t) nrow * (size_t) nblocks * sizeof(SrcBlock));
+    GGML_UNUSED(data_size);
 
     if (t->ne[1] % nrows_interleaved != 0 || t->ne[0] % 8 != 0) {
         return -1;
     }
 
-    for (int b = 0; b < nrow; b += nrows_interleaved) {
-        for (int64_t x = 0; x < nblocks; x++) {
-            for (int i  = 0; i < nrows_interleaved; i++ ) {
-                dst_tmp[i] = src[x + i * nblocks];
+    DstBlock *       dst = (DstBlock *) t->data;
+    const SrcBlock * src = (const SrcBlock *) data;
+
+    const int64_t groups_per_slice = t->ne[1] / nrows_interleaved;
+    const int64_t n_slices         = nrow / t->ne[1];
+    const int64_t total_groups     = groups_per_slice * n_slices;
+
+    // Bind each slice's row bands to matching NUMA nodes before writing pages
+    if (ggml_is_numa() && groups_per_slice >= 2) {
+        const int n_nodes = xeon_get_numa_node_count();
+        if (n_nodes > 1) {
+            const size_t group_bytes = (size_t) nblocks * sizeof(DstBlock);
+            for (int64_t sl = 0; sl < n_slices; ++sl) {
+                DstBlock * sl_dst = dst + sl * groups_per_slice * nblocks;
+                for (int nd = 0; nd < n_nodes; ++nd) {
+                    const int64_t g_start = (groups_per_slice * nd) / n_nodes;
+                    const int64_t g_end   = (groups_per_slice * (nd + 1)) / n_nodes;
+                    if (g_end > g_start) {
+                        xeon_mbind_range(sl_dst + g_start * nblocks,
+                                         (size_t) (g_end - g_start) * group_bytes,
+                                         nd);
+                    }
+                }
             }
-            *dst++ = make_block_q4_Kx8(dst_tmp, interleave_block);
         }
-        src += nrows_interleaved * nblocks;
+    }
+
+#if defined(_OPENMP)
+    if (total_groups >= 64) {
+        int n_thr = omp_get_max_threads();
+        if (n_thr > 16) n_thr = 16;
+        #pragma omp parallel for schedule(static) num_threads(n_thr)
+        for (int64_t g = 0; g < total_groups; ++g) {
+            SrcBlock dst_tmp[8];
+            const SrcBlock * g_src = src + g * nrows_interleaved * nblocks;
+            DstBlock *       g_dst = dst + g * nblocks;
+            for (int64_t x = 0; x < nblocks; ++x) {
+                for (int i = 0; i < nrows_interleaved; ++i) {
+                    dst_tmp[i] = g_src[x + i * nblocks];
+                }
+                g_dst[x] = make_fn(dst_tmp, interleave_block);
+            }
+        }
+        return 0;
+    }
+#endif
+
+    SrcBlock dst_tmp[8];
+    for (int64_t g = 0; g < total_groups; ++g) {
+        const SrcBlock * g_src = src + g * nrows_interleaved * nblocks;
+        DstBlock *       g_dst = dst + g * nblocks;
+        for (int64_t x = 0; x < nblocks; ++x) {
+            for (int i = 0; i < nrows_interleaved; ++i) {
+                dst_tmp[i] = g_src[x + i * nblocks];
+            }
+            g_dst[x] = make_fn(dst_tmp, interleave_block);
+        }
     }
     return 0;
+}
 
-    GGML_UNUSED(data_size);
+static int repack_q4_K_to_q4_K_8_bl(struct ggml_tensor * t, int interleave_block, const void * GGML_RESTRICT data, size_t data_size) {
+    GGML_ASSERT(t->type == GGML_TYPE_Q4_K);
+    GGML_ASSERT(interleave_block == 8 || interleave_block == 4);
+    return xeon_repack_8_bl_parallel_numa<block_q4_K, block_q4_Kx8>(t, interleave_block, data, data_size, make_block_q4_Kx8);
 }
 
 static int repack_q4_K_to_q4_K_16_bl(struct ggml_tensor * t, int interleave_block, const void * GGML_RESTRICT data, size_t data_size) {
@@ -3731,59 +3839,13 @@ static int repack_q5_K_to_q5_K_8_bl(struct ggml_tensor *       t,
                                     size_t                     data_size) {
     GGML_ASSERT(t->type == GGML_TYPE_Q5_K);
     GGML_ASSERT(interleave_block == 4 || interleave_block == 8);
-    constexpr int nrows_interleaved = 8;
-
-    block_q5_Kx8 *     dst = (block_q5_Kx8 *) t->data;
-    const block_q5_K * src = (const block_q5_K *) data;
-    block_q5_K         dst_tmp[8];
-    int                nrow    = ggml_nrows(t);
-    int                nblocks = t->ne[0] / QK_K;
-
-    GGML_ASSERT(data_size == nrow * nblocks * sizeof(block_q5_K));
-
-    if (t->ne[1] % nrows_interleaved != 0 || t->ne[0] % 8 != 0) {
-        return -1;
-    }
-
-    for (int b = 0; b < nrow; b += nrows_interleaved) {
-        for (int64_t x = 0; x < nblocks; x++) {
-            for (int i = 0; i < nrows_interleaved; i++) {
-                dst_tmp[i] = src[x + i * nblocks];
-            }
-            *dst++ = make_block_q5_Kx8(dst_tmp, interleave_block);
-        }
-        src += nrows_interleaved * nblocks;
-    }
-    return 0;
+    return xeon_repack_8_bl_parallel_numa<block_q5_K, block_q5_Kx8>(t, interleave_block, data, data_size, make_block_q5_Kx8);
 }
 
 static int repack_q6_K_to_q6_K_8_bl(struct ggml_tensor * t, int interleave_block, const void * GGML_RESTRICT data, size_t data_size) {
     GGML_ASSERT(t->type == GGML_TYPE_Q6_K);
     GGML_ASSERT(interleave_block == 4 || interleave_block == 8);
-    constexpr int nrows_interleaved = 8;
-
-    block_q6_Kx8 * dst = (block_q6_Kx8 *)t->data;
-    const block_q6_K * src = (const block_q6_K *) data;
-    block_q6_K dst_tmp[8];
-    int nrow = ggml_nrows(t);
-    int nblocks = t->ne[0] / QK_K;
-
-    GGML_ASSERT(data_size == nrow * nblocks * sizeof(block_q6_K));
-
-    if (t->ne[1] % nrows_interleaved != 0 || t->ne[0] % 8 != 0) {
-        return -1;
-    }
-
-    for (int b = 0; b < nrow; b += nrows_interleaved) {
-        for (int64_t x = 0; x < nblocks; x++) {
-            for (int i = 0; i < nrows_interleaved; i++) {
-                dst_tmp[i] = src[x + i * nblocks];
-            }
-            *dst++ = make_block_q6_Kx8(dst_tmp, interleave_block);
-        }
-        src += nrows_interleaved * nblocks;
-    }
-    return 0;
+    return xeon_repack_8_bl_parallel_numa<block_q6_K, block_q6_Kx8>(t, interleave_block, data, data_size, make_block_q6_Kx8);
 }
 
 static int repack_q4_0_to_q4_0_8_bl(struct ggml_tensor * t, int interleave_block, const void * GGML_RESTRICT data, size_t data_size) {
@@ -4893,7 +4955,7 @@ template <typename BLOC_TYPE, int64_t INTER_SIZE, int64_t NB_COLS, ggml_type PAR
             }
 
             if (src0_cur_start >= src0_cur_end) {
-                return;
+                continue;
             }
 
             for (int ir1 = 0; ir1 < nr1; ir1++) {
@@ -5061,6 +5123,11 @@ static const ggml::cpu::tensor_traits * ggml_repack_get_optimal_repack_type(cons
             #endif
         }
     } else if (cur->type == GGML_TYPE_Q5_K) {
+        if (ggml_cpu_has_avx2()) {
+            if (cur->ne[1] % 8 == 0) {
+                return &q5_K_8x8_q8_K;
+            }
+        }
         if (ggml_cpu_has_neon() && ggml_cpu_has_matmul_int8()) {
             if (cur->ne[1] % 8 == 0) {
                 return &q5_K_8x8_q8_K;
@@ -5072,6 +5139,11 @@ static const ggml::cpu::tensor_traits * ggml_repack_get_optimal_repack_type(cons
             }
         }
     } else if (cur->type == GGML_TYPE_Q6_K) {
+        if (ggml_cpu_has_avx2()) {
+            if (cur->ne[1] % 8 == 0) {
+                return &q6_K_8x8_q8_K;
+            }
+        }
         if (ggml_cpu_has_neon() && ggml_cpu_has_matmul_int8()) {
             if (cur->ne[1] % 8 == 0) {
                 return &q6_K_8x8_q8_K;
@@ -5193,6 +5265,22 @@ static ggml_backend_buffer_t ggml_backend_cpu_repack_buffer_type_alloc_buffer(gg
     if (buffer == nullptr) {
         return nullptr;
     }
+
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+    // Advise transparent huge pages (2 MiB) for large repacked weight buffers to cut TLB misses
+    // on dual-socket Xeon E5 servers where THP is typically configured as [madvise].
+    constexpr size_t thp_align = 2 * 1024 * 1024;
+    if (size >= thp_align) {
+        uintptr_t addr = (uintptr_t) ggml_backend_buffer_get_base(buffer);
+        if (addr != 0) {
+            uintptr_t beg  = (addr + thp_align - 1) & ~(thp_align - 1);
+            uintptr_t end  = (addr + size) & ~(thp_align - 1);
+            if (end > beg) {
+                madvise((void *) beg, end - beg, MADV_HUGEPAGE);
+            }
+        }
+    }
+#endif
 
     buffer->buft              = buft;
     buffer->iface.init_tensor = ggml_backend_cpu_repack_buffer_init_tensor;

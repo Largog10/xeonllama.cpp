@@ -1,0 +1,68 @@
+{
+  "results": [
+    {
+      "label": "warmup",
+      "client_elapsed_seconds": 6.057556727988413,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 16,
+        "prompt_ms": 2418.071,
+        "prompt_per_token_ms": 151.1294375,
+        "prompt_per_second": 6.616844583967965,
+        "predicted_n": 16,
+        "predicted_ms": 3606.313,
+        "predicted_per_token_ms": 240.42086666666668,
+        "predicted_per_second": 4.159372744406822
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_size_gb, bandwidth_gbps"
+    },
+    {
+      "label": "hot-1",
+      "client_elapsed_seconds": 23.489566923002712,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 857.493,
+        "prompt_per_token_ms": 214.37325,
+        "prompt_per_second": 4.664761111752515,
+        "predicted_n": 96,
+        "predicted_ms": 22629.855,
+        "predicted_per_token_ms": 238.209,
+        "predicted_per_second": 4.197994198372018
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_size_gb, bandwidth_gbps, tokens)` that returns the estimated seconds to decode `tokens` tokens, assuming each token requires reading the full "
+    },
+    {
+      "label": "hot-2",
+      "client_elapsed_seconds": 23.007861709978897,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1068.848,
+        "prompt_per_token_ms": 267.212,
+        "prompt_per_second": 3.742346900588297,
+        "predicted_n": 96,
+        "predicted_ms": 21788.052,
+        "predicted_per_token_ms": 229.3479157894737,
+        "predicted_per_second": 4.360187868103123
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_size_gb, bandwidth_gbps, tokens)` that returns the estimated seconds to decode `tokens` tokens, assuming each token requires reading the full "
+    },
+    {
+      "label": "hot-3",
+      "client_elapsed_seconds": 22.71504745699349,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 813.671,
+        "prompt_per_token_ms": 203.41775,
+        "prompt_per_second": 4.91599184436953,
+        "predicted_n": 96,
+        "predicted_ms": 21899.159,
+        "predicted_per_token_ms": 230.51746315789472,
+        "predicted_per_second": 4.338066133041913
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_size_gb, bandwidth_gbps, tokens)` that returns the estimated seconds to decode `tokens` tokens, assuming each token requires reading the full "
+    }
+  ]
+}

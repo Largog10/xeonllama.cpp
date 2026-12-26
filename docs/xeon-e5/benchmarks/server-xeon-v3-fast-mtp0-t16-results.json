@@ -1,0 +1,68 @@
+{
+  "results": [
+    {
+      "label": "warmup",
+      "client_elapsed_seconds": 6.638947522005765,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 16,
+        "prompt_ms": 3068.29,
+        "prompt_per_token_ms": 191.768125,
+        "prompt_per_second": 5.21463095079018,
+        "predicted_n": 16,
+        "predicted_ms": 3539.083,
+        "predicted_per_token_ms": 235.93886666666668,
+        "predicted_per_second": 4.238386045198713
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_params_b, bandwidth_gbps"
+    },
+    {
+      "label": "hot-1",
+      "client_elapsed_seconds": 22.52883019798901,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 824.263,
+        "prompt_per_token_ms": 206.06575,
+        "prompt_per_second": 4.85282003438223,
+        "predicted_n": 96,
+        "predicted_ms": 21702.647,
+        "predicted_per_token_ms": 228.4489157894737,
+        "predicted_per_second": 4.377346228780296
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_params_b, bandwidth_gbps, batch=1, dtype_bytes=2)` that returns the estimated seconds per token assuming the full model weights are read once "
+    },
+    {
+      "label": "hot-2",
+      "client_elapsed_seconds": 22.309815679996973,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 938.829,
+        "prompt_per_token_ms": 234.70725,
+        "prompt_per_second": 4.260626802111993,
+        "predicted_n": 96,
+        "predicted_ms": 21244.994,
+        "predicted_per_token_ms": 223.63151578947367,
+        "predicted_per_second": 4.47164164885149
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_params_b, bandwidth_gbps, batch=1, dtype_bytes=2)` that returns the estimated seconds per token assuming the full model weights are read once "
+    },
+    {
+      "label": "hot-3",
+      "client_elapsed_seconds": 22.2470457770105,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 937.783,
+        "prompt_per_token_ms": 234.44575,
+        "prompt_per_second": 4.265379090898428,
+        "predicted_n": 96,
+        "predicted_ms": 21307.421,
+        "predicted_per_token_ms": 224.28864210526314,
+        "predicted_per_second": 4.458540524449205
+      },
+      "content": " Then write a Python function `estimate_decode_time(model_params_b, bandwidth_gbps, batch=1, dtype_bytes=2)` that returns the estimated seconds per token assuming the full model weights are read once "
+    }
+  ]
+}

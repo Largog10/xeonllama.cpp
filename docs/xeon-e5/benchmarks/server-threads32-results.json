@@ -1,0 +1,80 @@
+{
+  "timestamp_utc": "2026-12-22T19:07:36.955206+00:00",
+  "url": "http://127.0.0.1:18080/completion",
+  "prompt": "Explain in one short paragraph why memory bandwidth matters during CPU transformer token generation.",
+  "n_predict_requested": 96,
+  "temperature": 0,
+  "seed": 1,
+  "threads": 32,
+  "threads_batch": 32,
+  "results": [
+    {
+      "label": "warmup",
+      "wall_seconds": 126.604,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 16,
+        "prompt_ms": 54673.689,
+        "prompt_per_token_ms": 3417.1055625,
+        "prompt_per_second": 0.292645334394758,
+        "predicted_n": 16,
+        "predicted_ms": 71893.671,
+        "predicted_per_token_ms": 4792.9114,
+        "predicted_per_second": 0.20864145329287745
+      },
+      "tokens_predicted": 16,
+      "stop_type": "limit"
+    },
+    {
+      "label": "run1",
+      "wall_seconds": 224.307,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1614.336,
+        "prompt_per_token_ms": 403.584,
+        "prompt_per_second": 2.4777989216619094,
+        "predicted_n": 96,
+        "predicted_ms": 222690.461,
+        "predicted_per_token_ms": 2344.1101157894736,
+        "predicted_per_second": 0.4266011196590949
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    },
+    {
+      "label": "run2",
+      "wall_seconds": 75.525,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1823.044,
+        "prompt_per_token_ms": 455.761,
+        "prompt_per_second": 2.194132450999537,
+        "predicted_n": 96,
+        "predicted_ms": 73566.736,
+        "predicted_per_token_ms": 774.3866947368422,
+        "predicted_per_second": 1.291344501134317
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    },
+    {
+      "label": "run3",
+      "wall_seconds": 85.391,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1215.337,
+        "prompt_per_token_ms": 303.83425,
+        "prompt_per_second": 3.291268183228191,
+        "predicted_n": 96,
+        "predicted_ms": 84172.896,
+        "predicted_per_token_ms": 886.0304842105262,
+        "predicted_per_second": 1.1286293393065625
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    }
+  ]
+}

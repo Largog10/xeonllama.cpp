@@ -1,0 +1,104 @@
+{
+  "measured_at_utc": "2026-12-23T00:01:00.662596+00:00",
+  "source_revision": "63cce872ae6c8e365c98fd04a39d48d7e88c8366",
+  "host_kernel": "7.0.14-36-pve",
+  "model": "/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 18085,
+    "lxc_pid": 2425,
+    "host_pid_reported_by_user": 28015,
+    "parallel": 1,
+    "ctx_size": 2048,
+    "threads": 16,
+    "threads_batch": 16,
+    "numa": "default",
+    "mtp": false
+  },
+  "profiling": {
+    "cpu": "perf stat -p 28015 -I 5000, 180s; includes major-faults and minor-faults",
+    "imc": "perf stat -a -I 10000, 180s; read/write CAS events",
+    "capture_started_before_requests": true,
+    "output_paths_on_proxmox": [
+      "/tmp/llama-perf-cpu-2.txt",
+      "/tmp/llama-perf-imc-2.txt"
+    ]
+  },
+  "profile_summary": {
+    "steady_generation_window_seconds": [40, 120],
+    "cpu_utilization_typical_cores": 15.8,
+    "cpu_frequency_typical_ghz": 2.5,
+    "ipc_observed_range": [0.73, 0.81],
+    "major_faults_observed": 0,
+    "minor_faults_per_second_observed_range": [17693, 24635],
+    "imc_system_wide_read_mib_per_second_mean": 35582.2,
+    "imc_system_wide_write_mib_per_second_mean": 1274.7,
+    "imc_system_wide_total_gib_per_second_mean": 35.99,
+    "imc_scope_note": "The uncore counters are host-wide, not attributable to llama-server alone. The values are an estimate from nine 10-second intervals during generation.",
+    "interpretation_note": "No major faults were observed during generation, so this capture does not indicate active disk paging. The high minor-fault rate is not evidence of disk reads. The IMC rate is substantial but does not prove the server saturates available DRAM bandwidth."
+  },
+  "request": {
+    "prompt": "Explain in one short paragraph why memory bandwidth matters during CPU transformer token generation.",
+    "temperature": 0,
+    "seed": 1
+  },
+  "results": [
+    {
+      "label": "profile2-hot-1",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 33.934,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1480.02,
+        "prompt_per_token_ms": 370.005,
+        "prompt_per_second": 2.702666180186754,
+        "predicted_n": 96,
+        "predicted_ms": 32423.108,
+        "predicted_per_token_ms": 341.2958736842105,
+        "predicted_per_second": 2.930009054036399
+      }
+    },
+    {
+      "label": "profile2-hot-2",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 33.533,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1158.641,
+        "prompt_per_token_ms": 289.66025,
+        "prompt_per_second": 3.4523204340257245,
+        "predicted_n": 96,
+        "predicted_ms": 32372.093,
+        "predicted_per_token_ms": 340.7588736842105,
+        "predicted_per_second": 2.9346264388898176
+      }
+    },
+    {
+      "label": "profile2-hot-3",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 33.422,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1054.936,
+        "prompt_per_token_ms": 263.734,
+        "prompt_per_second": 3.791699212084904,
+        "predicted_n": 96,
+        "predicted_ms": 32365.407,
+        "predicted_per_token_ms": 340.6884947368421,
+        "predicted_per_second": 2.9352326698687894
+      }
+    }
+  ]
+}

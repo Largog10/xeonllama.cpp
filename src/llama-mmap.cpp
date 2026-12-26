@@ -746,12 +746,9 @@ struct llama_mmap::impl {
         for (const auto & range : lazy_ranges) {
             advise(range.first, range.second, POSIX_MADV_RANDOM, "POSIX_MADV_RANDOM");
         }
-        if (numa) {
-            if (posix_madvise(addr, file->size(), POSIX_MADV_RANDOM)) {
-                LLAMA_LOG_WARN("warning: posix_madvise(.., POSIX_MADV_RANDOM) failed: %s\n",
-                        strerror(errno));
-            }
-        }
+        // Note: do not force POSIX_MADV_RANDOM across the entire file when numa is enabled;
+        // sequential loading of large GGUF files relies on OS readahead (MAP_POPULATE is already
+        // skipped above via prefetch = 0 so NUMA first-touch placement is preserved).
 
         mapped_fragments.emplace_back(0, file->size());
     }

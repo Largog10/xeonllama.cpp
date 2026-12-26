@@ -1,0 +1,304 @@
+User responded: perf_outputs=Linux proxmox 7.0.14-36-pve #1 SMP PREEMPT_DYNAMIC PMX 7.0.14-36 (2026-12-19T08:37Z) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+root@proxmox:~# cat /tmp/llama-perf-cpu-2.txt
+cat /tmp/llama-perf-imc-2.txt
+uptime
+#           time             counts unit events
+     5.005094512               0.33 msec task-clock                       #    0.000 CPUs utilized             
+     5.005094512            220,906      cycles                           #    0.672 GHz                       
+     5.005094512             57,916      instructions                     #    0.26  insn per cycle            
+     5.005094512              1,743      cache-misses                                                          
+     5.005094512                  5      context-switches                 #   15.207 K/sec                     
+     5.005094512                  0      major-faults                     #    0.000 /sec                      
+     5.005094512                  0      minor-faults                     #    0.000 /sec                      
+    10.011427499               0.33 msec task-clock                       #    0.000 CPUs utilized             
+    10.011427499            241,358      cycles                           #    0.721 GHz                       
+    10.011427499             65,031      instructions                     #    0.27  insn per cycle            
+    10.011427499              1,535      cache-misses                                                          
+    10.011427499                  5      context-switches                 #   14.944 K/sec                     
+    10.011427499                  0      major-faults                     #    0.000 /sec                      
+    10.011427499                  0      minor-faults                     #    0.000 /sec                      
+    15.017622216               0.40 msec task-clock                       #    0.000 CPUs utilized             
+    15.017622216            289,692      cycles                           #    0.728 GHz                       
+    15.017622216             72,015      instructions                     #    0.25  insn per cycle            
+    15.017622216              1,792      cache-misses                                                          
+    15.017622216                  5      context-switches                 #   12.568 K/sec                     
+    15.017622216                  0      major-faults                     #    0.000 /sec                      
+    15.017622216                  0      minor-faults                     #    0.000 /sec                      
+    20.023819367               0.35 msec task-clock                       #    0.000 CPUs utilized             
+    20.023819367            256,420      cycles                           #    0.734 GHz                       
+    20.023819367             60,670      instructions                     #    0.24  insn per cycle            
+    20.023819367              2,034      cache-misses                                                          
+    20.023819367                  5      context-switches                 #   14.309 K/sec                     
+    20.023819367                  0      major-faults                     #    0.000 /sec                      
+    20.023819367                  0      minor-faults                     #    0.000 /sec                      
+    25.029498959               0.34 msec task-clock                       #    0.000 CPUs utilized             
+    25.029498959            231,921      cycles                           #    0.687 GHz                       
+    25.029498959             61,242      instructions                     #    0.26  insn per cycle            
+    25.029498959              1,686      cache-misses                                                          
+    25.029498959                  5      context-switches                 #   14.801 K/sec                     
+    25.029498959                  0      major-faults                     #    0.000 /sec                      
+    25.029498959                  0      minor-faults                     #    0.000 /sec                      
+    30.035629879               0.32 msec task-clock                       #    0.000 CPUs utilized             
+    30.035629879            219,805      cycles                           #    0.697 GHz                       
+    30.035629879             65,365      instructions                     #    0.30  insn per cycle            
+    30.035629879              1,417      cache-misses                                                          
+    30.035629879                  5      context-switches                 #   15.844 K/sec                     
+    30.035629879                  0      major-faults                     #    0.000 /sec                      
+    30.035629879                  0      minor-faults                     #    0.000 /sec                      
+    35.041864232               0.31 msec task-clock                       #    0.000 CPUs utilized             
+    35.041864232            214,259      cycles                           #    0.692 GHz                       
+    35.041864232             65,369      instructions                     #    0.31  insn per cycle            
+    35.041864232              1,644      cache-misses                                                          
+    35.041864232                  5      context-switches                 #   16.156 K/sec                     
+    35.041864232                  0      major-faults                     #    0.000 /sec                      
+    35.041864232                  0      minor-faults                     #    0.000 /sec                      
+    40.048057475               0.35 msec task-clock                       #    0.000 CPUs utilized             
+    40.048057475            227,824      cycles                           #    0.660 GHz                       
+    40.048057475             67,715      instructions                     #    0.30  insn per cycle            
+    40.048057475              1,409      cache-misses                                                          
+    40.048057475                  6      context-switches                 #   17.386 K/sec                     
+    40.048057475                  0      major-faults                     #    0.000 /sec                      
+    40.048057475                  0      minor-faults                     #    0.000 /sec                      
+    45.053440204          33,065.99 msec task-clock                       #    6.613 CPUs utilized             
+    45.053440204     69,065,067,421      cycles                           #    2.089 GHz                       
+    45.053440204     62,094,784,311      instructions                     #    0.90  insn per cycle            
+    45.053440204        173,706,747      cache-misses                                                          
+    45.053440204                560      context-switches                 #   16.936 /sec                      
+    45.053440204                  0      major-faults                     #    0.000 /sec                      
+    45.053440204            796,481      minor-faults                     #   24.088 K/sec                     
+    50.056412969          79,190.94 msec task-clock                       #   15.838 CPUs utilized             
+    50.056412969    198,106,848,968      cycles                           #    2.502 GHz                       
+    50.056412969    144,130,597,039      instructions                     #    0.73  insn per cycle            
+    50.056412969        724,732,720      cache-misses                                                          
+    50.056412969              1,036      context-switches                 #   13.082 /sec                      
+    50.056412969                  0      major-faults                     #    0.000 /sec                      
+    50.056412969          1,708,592      minor-faults                     #   21.576 K/sec                     
+    55.062431458          79,435.14 msec task-clock                       #   15.887 CPUs utilized             
+    55.062431458    200,780,194,140      cycles                           #    2.528 GHz                       
+    55.062431458    146,082,803,164      instructions                     #    0.73  insn per cycle            
+    55.062431458        769,740,485      cache-misses                                                          
+    55.062431458                905      context-switches                 #   11.393 /sec                      
+    55.062431458                  0      major-faults                     #    0.000 /sec                      
+    55.062431458          1,709,310      minor-faults                     #   21.518 K/sec                     
+    60.068438842          79,776.91 msec task-clock                       #   15.955 CPUs utilized             
+    60.068438842    200,584,161,074      cycles                           #    2.514 GHz                       
+    60.068438842    147,033,469,444      instructions                     #    0.73  insn per cycle            
+    60.068438842        780,429,160      cache-misses                                                          
+    60.068438842                720      context-switches                 #    9.025 /sec                      
+    60.068438842                  0      major-faults                     #    0.000 /sec                      
+    60.068438842          1,684,548      minor-faults                     #   21.116 K/sec                     
+    65.074443913          79,705.42 msec task-clock                       #   15.941 CPUs utilized             
+    65.074443913    203,054,223,283      cycles                           #    2.548 GHz                       
+    65.074443913    149,044,703,966      instructions                     #    0.73  insn per cycle            
+    65.074443913        816,536,887      cache-misses                                                          
+    65.074443913                802      context-switches                 #   10.062 /sec                      
+    65.074443913                  0      major-faults                     #    0.000 /sec                      
+    65.074443913          1,653,892      minor-faults                     #   20.750 K/sec                     
+    70.080660727          79,776.01 msec task-clock                       #   15.955 CPUs utilized             
+    70.080660727    203,801,153,696      cycles                           #    2.555 GHz                       
+    70.080660727    150,221,887,275      instructions                     #    0.74  insn per cycle            
+    70.080660727        859,295,352      cache-misses                                                          
+    70.080660727                823      context-switches                 #   10.316 /sec                      
+    70.080660727                  0      major-faults                     #    0.000 /sec                      
+    70.080660727          1,685,455      minor-faults                     #   21.127 K/sec                     
+    75.086439106          79,524.85 msec task-clock                       #   15.905 CPUs utilized             
+    75.086439106    203,448,549,936      cycles                           #    2.558 GHz                       
+    75.086439106    149,083,713,926      instructions                     #    0.73  insn per cycle            
+    75.086439106        828,157,274      cache-misses                                                          
+    75.086439106                877      context-switches                 #   11.028 /sec                      
+    75.086439106                  0      major-faults                     #    0.000 /sec                      
+    75.086439106          1,657,095      minor-faults                     #   20.837 K/sec                     
+    80.092447514          77,187.85 msec task-clock                       #   15.438 CPUs utilized             
+    80.092447514    185,593,023,801      cycles                           #    2.404 GHz                       
+    80.092447514    149,698,711,869      instructions                     #    0.81  insn per cycle            
+    80.092447514        665,421,623      cache-misses                                                          
+    80.092447514                784      context-switches                 #   10.157 /sec                      
+    80.092447514                  0      major-faults                     #    0.000 /sec                      
+    80.092447514          1,901,528      minor-faults                     #   24.635 K/sec                     
+    85.096146816          79,699.76 msec task-clock                       #   15.940 CPUs utilized             
+    85.096146816    201,785,461,417      cycles                           #    2.532 GHz                       
+    85.096146816    147,162,080,942      instructions                     #    0.73  insn per cycle            
+    85.096146816        753,450,210      cache-misses                                                          
+    85.096146816                826      context-switches                 #   10.364 /sec                      
+    85.096146816                  0      major-faults                     #    0.000 /sec                      
+    85.096146816          1,445,155      minor-faults                     #   18.132 K/sec                     
+    90.101438723          79,974.17 msec task-clock                       #   15.995 CPUs utilized             
+    90.101438723    204,643,948,697      cycles                           #    2.559 GHz                       
+    90.101438723    150,602,605,295      instructions                     #    0.74  insn per cycle            
+    90.101438723        840,400,885      cache-misses                                                          
+    90.101438723                447      context-switches                 #    5.589 /sec                      
+    90.101438723                  0      major-faults                     #    0.000 /sec                      
+    90.101438723          1,414,960      minor-faults                     #   17.693 K/sec                     
+    95.107453406          79,015.58 msec task-clock                       #   15.803 CPUs utilized             
+    95.107453406    197,582,623,238      cycles                           #    2.501 GHz                       
+    95.107453406    145,697,194,552      instructions                     #    0.74  insn per cycle            
+    95.107453406        755,337,678      cache-misses                                                          
+    95.107453406                914      context-switches                 #   11.567 /sec                      
+    95.107453406                  0      major-faults                     #    0.000 /sec                      
+    95.107453406          1,429,565      minor-faults                     #   18.092 K/sec                     
+   100.113751172          79,186.79 msec task-clock                       #   15.837 CPUs utilized             
+   100.113751172    198,380,327,477      cycles                           #    2.505 GHz                       
+   100.113751172    145,671,888,078      instructions                     #    0.73  insn per cycle            
+   100.113751172        767,218,541      cache-misses                                                          
+   100.113751172                977      context-switches                 #   12.338 /sec                      
+   100.113751172                  0      major-faults                     #    0.000 /sec                      
+   100.113751172          1,689,493      minor-faults                     #   21.336 K/sec                     
+   105.115989509          79,619.60 msec task-clock                       #   15.924 CPUs utilized             
+   105.115989509    201,279,681,270      cycles                           #    2.528 GHz                       
+   105.115989509    145,368,550,118      instructions                     #    0.72  insn per cycle            
+   105.115989509        760,931,709      cache-misses                                                          
+   105.115989509                915      context-switches                 #   11.492 /sec                      
+   105.115989509                  0      major-faults                     #    0.000 /sec                      
+   105.115989509          1,920,274      minor-faults                     #   24.118 K/sec                     
+   110.121452435          79,223.85 msec task-clock                       #   15.845 CPUs utilized             
+   110.121452435    202,840,640,359      cycles                           #    2.560 GHz                       
+   110.121452435    146,992,186,482      instructions                     #    0.72  insn per cycle            
+   110.121452435        794,601,302      cache-misses                                                          
+   110.121452435                706      context-switches                 #    8.911 /sec                      
+   110.121452435                  0      major-faults                     #    0.000 /sec                      
+   110.121452435          1,786,479      minor-faults                     #   22.550 K/sec                     
+   115.126439730          77,469.77 msec task-clock                       #   15.494 CPUs utilized             
+   115.126439730    192,506,861,781      cycles                           #    2.485 GHz                       
+   115.126439730    154,442,512,774      instructions                     #    0.80  insn per cycle            
+   115.126439730        706,873,243      cache-misses                                                          
+   115.126439730                961      context-switches                 #   12.405 /sec                      
+   115.126439730                  0      major-faults                     #    0.000 /sec                      
+   115.126439730          1,818,012      minor-faults                     #   23.467 K/sec                     
+   120.132433865          79,545.61 msec task-clock                       #   15.909 CPUs utilized             
+   120.132433865    202,164,532,014      cycles                           #    2.541 GHz                       
+   120.132433865    147,986,843,381      instructions                     #    0.73  insn per cycle            
+   120.132433865        793,767,131      cache-misses                                                          
+   120.132433865                912      context-switches                 #   11.465 /sec                      
+   120.132433865                  0      major-faults                     #    0.000 /sec                      
+   120.132433865          1,424,249      minor-faults                     #   17.905 K/sec                     
+   125.138638874          79,642.47 msec task-clock                       #   15.928 CPUs utilized             
+   125.138638874    202,270,383,584      cycles                           #    2.540 GHz                       
+   125.138638874    146,610,256,808      instructions                     #    0.72  insn per cycle            
+   125.138638874        742,159,913      cache-misses                                                          
+   125.138638874                840      context-switches                 #   10.547 /sec                      
+   125.138638874                  0      major-faults                     #    0.000 /sec                      
+   125.138638874          1,552,388      minor-faults                     #   19.492 K/sec                     
+   130.144454385          79,830.98 msec task-clock                       #   15.966 CPUs utilized             
+   130.144454385    201,416,924,060      cycles                           #    2.523 GHz                       
+   130.144454385    147,281,260,308      instructions                     #    0.73  insn per cycle            
+   130.144454385        760,114,937      cache-misses                                                          
+   130.144454385                641      context-switches                 #    8.029 /sec                      
+   130.144454385                  0      major-faults                     #    0.000 /sec                      
+   130.144454385          1,666,576      minor-faults                     #   20.876 K/sec                     
+#           time             counts unit events
+   135.150480343          79,743.99 msec task-clock                       #   15.949 CPUs utilized             
+   135.150480343    201,495,204,814      cycles                           #    2.527 GHz                       
+   135.150480343    147,335,126,505      instructions                     #    0.73  insn per cycle            
+   135.150480343        764,605,650      cache-misses                                                          
+   135.150480343                801      context-switches                 #   10.045 /sec                      
+   135.150480343                  0      major-faults                     #    0.000 /sec                      
+   135.150480343          1,586,844      minor-faults                     #   19.899 K/sec                     
+   140.157033573          79,503.07 msec task-clock                       #   15.901 CPUs utilized             
+   140.157033573    200,265,059,552      cycles                           #    2.519 GHz                       
+   140.157033573    146,607,960,698      instructions                     #    0.73  insn per cycle            
+   140.157033573        758,963,055      cache-misses                                                          
+   140.157033573                685      context-switches                 #    8.616 /sec                      
+   140.157033573                  0      major-faults                     #    0.000 /sec                      
+   140.157033573          1,429,956      minor-faults                     #   17.986 K/sec                     
+   145.162485200          52,730.10 msec task-clock                       #   10.546 CPUs utilized             
+   145.162485200    132,966,100,423      cycles                           #    2.522 GHz                       
+   145.162485200     95,630,170,539      instructions                     #    0.72  insn per cycle            
+   145.162485200        465,669,499      cache-misses                                                          
+   145.162485200                671      context-switches                 #   12.725 /sec                      
+   145.162485200                  0      major-faults                     #    0.000 /sec                      
+   145.162485200            925,644      minor-faults                     #   17.554 K/sec                     
+   150.168451813               2.71 msec task-clock                       #    0.001 CPUs utilized             
+   150.168451813          2,992,277      cycles                           #    1.103 GHz                       
+   150.168451813          1,321,156      instructions                     #    0.44  insn per cycle            
+   150.168451813             11,569      cache-misses                                                          
+   150.168451813                  8      context-switches                 #    2.949 K/sec                     
+   150.168451813                  0      major-faults                     #    0.000 /sec                      
+   150.168451813                280      minor-faults                     #  103.207 K/sec                     
+   155.174806253               0.29 msec task-clock                       #    0.000 CPUs utilized             
+   155.174806253            179,330      cycles                           #    0.610 GHz                       
+   155.174806253             56,417      instructions                     #    0.31  insn per cycle            
+   155.174806253              1,114      cache-misses                                                          
+   155.174806253                  5      context-switches                 #   17.020 K/sec                     
+   155.174806253                  0      major-faults                     #    0.000 /sec                      
+   155.174806253                  0      minor-faults                     #    0.000 /sec                      
+   160.181070524               0.39 msec task-clock                       #    0.000 CPUs utilized             
+   160.181070524            278,772      cycles                           #    0.711 GHz                       
+   160.181070524             88,266      instructions                     #    0.32  insn per cycle            
+   160.181070524              1,475      cache-misses                                                          
+   160.181070524                  6      context-switches                 #   15.303 K/sec                     
+   160.181070524                  0      major-faults                     #    0.000 /sec                      
+   160.181070524                  0      minor-faults                     #    0.000 /sec                      
+   165.187365077               0.31 msec task-clock                       #    0.000 CPUs utilized             
+   165.187365077            214,158      cycles                           #    0.687 GHz                       
+   165.187365077             65,594      instructions                     #    0.31  insn per cycle            
+   165.187365077              1,701      cache-misses                                                          
+   165.187365077                  5      context-switches                 #   16.032 K/sec                     
+   165.187365077                  0      major-faults                     #    0.000 /sec                      
+   165.187365077                  0      minor-faults                     #    0.000 /sec                      
+   170.193583979               0.32 msec task-clock                       #    0.000 CPUs utilized             
+   170.193583979            215,966      cycles                           #    0.665 GHz                       
+   170.193583979             69,881      instructions                     #    0.32  insn per cycle            
+   170.193583979              1,228      cache-misses                                                          
+   170.193583979                  5      context-switches                 #   15.406 K/sec                     
+   170.193583979                  0      major-faults                     #    0.000 /sec                      
+   170.193583979                  0      minor-faults                     #    0.000 /sec                      
+   175.199849615               0.30 msec task-clock                       #    0.000 CPUs utilized             
+   175.199849615            184,947      cycles                           #    0.621 GHz                       
+   175.199849615             56,395      instructions                     #    0.30  insn per cycle            
+   175.199849615              1,399      cache-misses                                                          
+   175.199849615                  5      context-switches                 #   16.793 K/sec                     
+   175.199849615                  0      major-faults                     #    0.000 /sec                      
+   175.199849615                  0      minor-faults                     #    0.000 /sec                      
+   180.002866320               0.32 msec task-clock                       #    0.000 CPUs utilized             
+   180.002866320            208,766      cycles                           #    0.643 GHz                       
+   180.002866320             56,445      instructions                     #    0.27  insn per cycle            
+   180.002866320              1,260      cache-misses                                                          
+   180.002866320                  5      context-switches                 #   15.407 K/sec                     
+   180.002866320                  0      major-faults                     #    0.000 /sec                      
+   180.002866320                  0      minor-faults                     #    0.000 /sec                      
+#           time             counts unit events
+    10.009408100           9,562.66 MiB  uncore_imc/cas_count_read/                                            
+    10.009408100           1,316.10 MiB  uncore_imc/cas_count_write/                                           
+    20.019376901           3,849.52 MiB  uncore_imc/cas_count_read/                                            
+    20.019376901           1,061.34 MiB  uncore_imc/cas_count_write/                                           
+    30.029414028          85,047.30 MiB  uncore_imc/cas_count_read/                                            
+    30.029414028           4,672.05 MiB  uncore_imc/cas_count_write/                                           
+    40.039411402         352,573.30 MiB  uncore_imc/cas_count_read/                                            
+    40.039411402          12,674.43 MiB  uncore_imc/cas_count_write/                                           
+    50.043602080         361,698.05 MiB  uncore_imc/cas_count_read/                                            
+    50.043602080          12,827.52 MiB  uncore_imc/cas_count_write/                                           
+    60.053378182         366,195.74 MiB  uncore_imc/cas_count_read/                                            
+    60.053378182          13,077.52 MiB  uncore_imc/cas_count_write/                                           
+    70.064380248         345,635.21 MiB  uncore_imc/cas_count_read/                                            
+    70.064380248          13,045.68 MiB  uncore_imc/cas_count_write/                                           
+    80.075409067         364,003.99 MiB  uncore_imc/cas_count_read/                                            
+    80.075409067          12,979.36 MiB  uncore_imc/cas_count_write/                                           
+    90.079950292         351,976.58 MiB  uncore_imc/cas_count_read/                                            
+    90.079950292          12,377.39 MiB  uncore_imc/cas_count_write/                                           
+   100.090389526         344,859.09 MiB  uncore_imc/cas_count_read/                                            
+   100.090389526          12,543.33 MiB  uncore_imc/cas_count_write/                                           
+   110.100379977         360,038.72 MiB  uncore_imc/cas_count_read/                                            
+   110.100379977          12,660.66 MiB  uncore_imc/cas_count_write/                                           
+   120.110938507         358,621.23 MiB  uncore_imc/cas_count_read/                                            
+   120.110938507          12,653.88 MiB  uncore_imc/cas_count_write/                                           
+   130.121417842         271,114.71 MiB  uncore_imc/cas_count_read/                                            
+   130.121417842           9,984.03 MiB  uncore_imc/cas_count_write/                                           
+   140.132121951           3,869.29 MiB  uncore_imc/cas_count_read/                                            
+   140.132121951           1,159.50 MiB  uncore_imc/cas_count_write/                                           
+   150.142450254           3,605.43 MiB  uncore_imc/cas_count_read/                                            
+   150.142450254           1,038.10 MiB  uncore_imc/cas_count_write/                                           
+   160.145191327           3,023.20 MiB  uncore_imc/cas_count_read/                                            
+   160.145191327             762.70 MiB  uncore_imc/cas_count_write/                                           
+   170.155702706           3,007.48 MiB  uncore_imc/cas_count_read/                                            
+   170.155702706             785.59 MiB  uncore_imc/cas_count_write/                                           
+   180.003392679           3,103.76 MiB  uncore_imc/cas_count_read/                                            
+   180.003392679             833.06 MiB  uncore_imc/cas_count_write/                                           
+ 01:02:13 up  1:26,  2 users,  load average: 6.41, 8.14, 11.11
+root@proxmox:~# , host_load=

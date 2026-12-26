@@ -1,0 +1,33 @@
+0.00.003.265 I srv  llama_server: initializing ...
+0.00.014.438 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.022.672 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.028.846 I srv    load_model: loading model '/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf'
+0.02.108.819 W load: special_eot_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.02.108.859 W load: special_eom_id is not in special_eog_ids - the tokenizer config may be incorrect
+6.05.117.725 I cmn          init: llama threadpool init, n_threads = 16
+6.30.492.112 I common_speculative_init_result: creating MTP draft context against the target model '/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf'
+6.30.643.173 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+6.30.644.943 W h_nextn_dev_alloc: the device has no events, extracting the h_nextn rows to host memory
+6.31.074.171 I srv    load_model: prompt sharing between slots is disabled: single slot
+6.31.126.455 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+6.31.127.490 I srv  server_run_i: model loaded
+6.31.127.957 I srv  server_on_li: listening on http://localhost:18081
+8.30.149.537 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+8.30.149.639 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+9.09.767.710 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     12, progress = 0.75, t =  39.57 s / 0.30 tokens per second
+12.18.551.747 I slot print_timing: id  0 | task 0 | prompt eval time =   54849.37 ms /    16 tokens ( 3428.09 ms per token,     0.29 tokens per second)
+12.18.551.763 I slot print_timing: id  0 | task 0 |        eval time =  173550.64 ms /    96 tokens ( 1826.85 ms per token,     0.55 tokens per second)
+12.18.551.766 I slot print_timing: id  0 | task 0 |       total time =  228400.01 ms /   112 tokens
+12.18.551.795 I slot print_timing: id  0 | task 0 |    graphs reused =         43
+12.18.551.799 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+12.18.551.811 I slot print_timing: id  0 | task 0 | draft acceptance = 0.37313 (   50 accepted /   134 generated), mean len =  2.11
+12.18.568.301 I slot      release: id  0 | task 0 | stop processing: n_tokens = 111, truncated = 0
+12.29.805.893 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.144
+12.30.070.393 I slot launch_slot_: id  0 | task 48 | processing task, is_child = 0
+16.00.479.476 I slot print_timing: id  0 | task 48 | prompt eval time =   20296.20 ms /     4 tokens ( 5074.05 ms per token,     0.20 tokens per second)
+16.00.479.485 I slot print_timing: id  0 | task 48 |        eval time =  190112.81 ms /    96 tokens ( 2001.19 ms per token,     0.50 tokens per second)
+16.00.479.487 I slot print_timing: id  0 | task 48 |       total time =  210409.02 ms /   100 tokens
+16.00.479.489 I slot print_timing: id  0 | task 48 |    graphs reused =         86
+16.00.479.490 I slot print_timing: id  0 | task 48 |   graph reallocs =          0    /     0        (same size) / (changed size)
+16.00.479.496 I slot print_timing: id  0 | task 48 | draft acceptance = 0.37313 (   50 accepted /   134 generated), mean len =  2.11
+16.00.479.537 I slot      release: id  0 | task 48 | stop processing: n_tokens = 111, truncated = 0

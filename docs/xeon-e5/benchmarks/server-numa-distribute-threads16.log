@@ -1,0 +1,35 @@
+0.00.007.370 I srv  llama_server: initializing ...
+0.00.022.218 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.028.605 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.036.222 I srv    load_model: loading model '/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf'
+0.01.084.222 W load: special_eot_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.01.084.250 W load: special_eom_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.01.157.739 W model has unused tensor blk.45.attn_norm.weight (size = 16384 bytes) -- ignoring
+0.01.157.753 W model has unused tensor blk.45.ffn_norm.weight (size = 16384 bytes) -- ignoring
+0.01.157.759 W model has unused tensor blk.45.attn_q_a_norm.weight (size = 6144 bytes) -- ignoring
+0.01.157.765 W model has unused tensor blk.45.attn_kv_a_norm.weight (size = 2048 bytes) -- ignoring
+0.01.157.771 W model has unused tensor blk.45.attn_q_a.weight (size = 4325376 bytes) -- ignoring
+0.01.157.838 W model has unused tensor blk.45.attn_q_b.weight (size = 17301504 bytes) -- ignoring
+0.01.157.915 W model has unused tensor blk.45.attn_kv_a_mqa.weight (size = 2228224 bytes) -- ignoring
+0.01.157.960 W model has unused tensor blk.45.attn_k_b.weight (size = 8912896 bytes) -- ignoring
+0.01.158.001 W model has unused tensor blk.45.attn_v_b.weight (size = 8912896 bytes) -- ignoring
+0.01.158.042 W model has unused tensor blk.45.attn_output.weight (size = 46137344 bytes) -- ignoring
+0.01.158.115 W model has unused tensor blk.45.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.01.158.123 W model has unused tensor blk.45.indexer.k_norm.bias (size = 512 bytes) -- ignoring
+0.01.158.129 W model has unused tensor blk.45.indexer.proj.weight (size = 524288 bytes) -- ignoring
+0.01.158.173 W model has unused tensor blk.45.indexer.attn_k.weight (size = 557056 bytes) -- ignoring
+0.01.158.213 W model has unused tensor blk.45.indexer.attn_q_b.weight (size = 6684672 bytes) -- ignoring
+0.01.158.291 W model has unused tensor blk.45.indexer_compressor_gate.weight (size = 2097152 bytes) -- ignoring
+0.01.158.344 W model has unused tensor blk.45.indexer_compressor_ape.weight (size = 2048 bytes) -- ignoring
+0.01.158.351 W model has unused tensor blk.45.ffn_gate_inp.weight (size = 4718592 bytes) -- ignoring
+0.01.158.395 W model has unused tensor blk.45.exp_probs_b.bias (size = 1152 bytes) -- ignoring
+0.01.158.407 W model has unused tensor blk.45.ffn_gate_exps.weight (size = 1358954496 bytes) -- ignoring
+0.01.158.462 W model has unused tensor blk.45.ffn_down_exps.weight (size = 1660944384 bytes) -- ignoring
+0.01.158.520 W model has unused tensor blk.45.ffn_up_exps.weight (size = 1358954496 bytes) -- ignoring
+0.01.158.567 W model has unused tensor blk.45.ffn_gate_shexp.weight (size = 5767168 bytes) -- ignoring
+0.01.158.608 W model has unused tensor blk.45.ffn_down_shexp.weight (size = 5767168 bytes) -- ignoring
+0.01.158.684 W model has unused tensor blk.45.ffn_up_shexp.weight (size = 5767168 bytes) -- ignoring
+0.01.158.730 W model has unused tensor blk.45.nextn.eh_proj.weight (size = 35651584 bytes) -- ignoring
+0.01.158.772 W model has unused tensor blk.45.nextn.enorm.weight (size = 16384 bytes) -- ignoring
+0.01.158.779 W model has unused tensor blk.45.nextn.hnorm.weight (size = 16384 bytes) -- ignoring
+0.01.158.864 W model has unused tensor blk.45.nextn.shared_head_norm.weight (size = 16384 bytes) -- ignoring

@@ -1,0 +1,87 @@
+{
+  "measured_at_utc": "2026-12-22T23:55:11.821074+00:00",
+  "source_revision": "63cce872ae6c8e365c98fd04a39d48d7e88c8366",
+  "host_kernel": "7.0.14-36-pve",
+  "model": "/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 18085,
+    "lxc_pid": 2425,
+    "host_pid_reported_by_user": 28015,
+    "parallel": 1,
+    "ctx_size": 2048,
+    "threads": 16,
+    "threads_batch": 16,
+    "numa": "default",
+    "mtp": false
+  },
+  "profiling": {
+    "cpu": "perf stat -p 28015 -I 5000, 120s",
+    "imc": "perf stat -a -I 28015, 120s; interval is 28015ms because -I was given the PID by mistake",
+    "started_during_generation": true
+  },
+  "request": {
+    "prompt": "Explain in one short paragraph why memory bandwidth matters during CPU transformer token generation.",
+    "temperature": 0,
+    "seed": 1
+  },
+  "results": [
+    {
+      "label": "profile-hot-1",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 91.612,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1294.658,
+        "prompt_per_token_ms": 323.6645,
+        "prompt_per_second": 3.089619034524948,
+        "predicted_n": 96,
+        "predicted_ms": 90286.317,
+        "predicted_per_token_ms": 950.3822842105262,
+        "predicted_per_second": 1.0522081657179572
+      }
+    },
+    {
+      "label": "profile-hot-2",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 52.078,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 3049.947,
+        "prompt_per_token_ms": 762.48675,
+        "prompt_per_second": 1.3114981998047834,
+        "predicted_n": 96,
+        "predicted_ms": 48771.799,
+        "predicted_per_token_ms": 513.3873578947369,
+        "predicted_per_second": 1.9478469514729198
+      }
+    },
+    {
+      "label": "profile-hot-3",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 33.369,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1054.168,
+        "prompt_per_token_ms": 263.542,
+        "prompt_per_second": 3.794461603843031,
+        "predicted_n": 96,
+        "predicted_ms": 32312.103,
+        "predicted_per_token_ms": 340.12739999999997,
+        "predicted_per_second": 2.940074807263396
+      }
+    }
+  ]
+}

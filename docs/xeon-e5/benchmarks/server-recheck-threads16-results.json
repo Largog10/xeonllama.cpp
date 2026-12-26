@@ -1,0 +1,104 @@
+{
+  "measured_at_utc": "2026-12-22T21:55:58.460884+00:00",
+  "source_revision": "63cce872ae6c8e365c98fd04a39d48d7e88c8366",
+  "model": "/opt/models/GLM-5.3-Flash-CYBER-Q4_K_M-MTP.gguf",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 18082,
+    "parallel": 1,
+    "ctx_size": 2048,
+    "threads": 16,
+    "threads_batch": 16,
+    "mtp": false
+  },
+  "build": {
+    "type": "Release",
+    "GGML_NATIVE": true,
+    "GGML_OPENMP": true,
+    "GGML_CPU_REPACK": true,
+    "GGML_CUDA": false
+  },
+  "request": {
+    "prompt": "Explain in one short paragraph why memory bandwidth matters during CPU transformer token generation.",
+    "temperature": 0,
+    "seed": 1
+  },
+  "results": [
+    {
+      "label": "warmup",
+      "requested_tokens": 16,
+      "tokens_predicted": 16,
+      "tokens_evaluated": 16,
+      "tokens_cached": 31,
+      "client_elapsed_seconds": 60.216,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 16,
+        "prompt_ms": 37807.451,
+        "prompt_per_token_ms": 2362.9656875,
+        "prompt_per_second": 0.423197004209567,
+        "predicted_n": 16,
+        "predicted_ms": 22367.89,
+        "predicted_per_token_ms": 1491.1926666666666,
+        "predicted_per_second": 0.6706041562257326
+      }
+    },
+    {
+      "label": "hot-1",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 74.502,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1201.208,
+        "prompt_per_token_ms": 300.302,
+        "prompt_per_second": 3.3299811523066776,
+        "predicted_n": 96,
+        "predicted_ms": 73298.017,
+        "predicted_per_token_ms": 771.5580736842106,
+        "predicted_per_second": 1.2960787192919556
+      }
+    },
+    {
+      "label": "hot-2",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 29.256,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1135.661,
+        "prompt_per_token_ms": 283.91525,
+        "prompt_per_second": 3.522177832997699,
+        "predicted_n": 96,
+        "predicted_ms": 27892.946,
+        "predicted_per_token_ms": 293.60995789473685,
+        "predicted_per_second": 3.405879034792524
+      }
+    },
+    {
+      "label": "hot-3",
+      "requested_tokens": 96,
+      "tokens_predicted": 96,
+      "tokens_evaluated": 16,
+      "tokens_cached": 111,
+      "client_elapsed_seconds": 28.567,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 860.909,
+        "prompt_per_token_ms": 215.22725,
+        "prompt_per_second": 4.646251810586253,
+        "predicted_n": 96,
+        "predicted_ms": 27703.747,
+        "predicted_per_token_ms": 291.6183894736842,
+        "predicted_per_second": 3.429139025850908
+      }
+    }
+  ]
+}

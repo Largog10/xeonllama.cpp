@@ -23,6 +23,19 @@ The main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal 
 
 The `llama.cpp` project is built on top of the [ggml](https://github.com/ggml-org/ggml) library.
 
+## Xeon E5 fork
+
+This fork explores CPU inference performance on dual-socket Intel Xeon E5 v3/v4 servers with NUMA memory. Its initial deployment target is `llama-server` serving one active request at a time, with an initial goal of 10 useful generated tokens per second. The goal is to preserve compatibility with the models supported by upstream llama.cpp, not to specialize the engine for one model or guarantee a rate before measuring it.
+
+The reference machine has no GPU. CPU builds and deployment guidance therefore disable CUDA explicitly. DeepSeek V4.1 Flash 1214 is the intended large-model evaluation target when its weights are made available locally. The GLM-5.3-Flash-CYBER model currently on the server is only a validation fixture; it is not the project's optimization target. The existing user-reported CLI result of about 2.7 tokens/s is historical context, not a server benchmark; server changes will be compared with the same server workload and model.
+
+- [Xeon E5 project guide](docs/xeon-e5/README.md)
+- [Architecture and performance model](docs/xeon-e5/architecture.md)
+- [Optimization notes and hypotheses](docs/xeon-e5/optimization-notes.md)
+- [Single-user server deployment](docs/xeon-e5/server-deployment.md)
+- [Server benchmark protocol](docs/xeon-e5/benchmark-protocol.md)
+- [Instructions for AI agents](AGENTS.md)
+
 ## Quick start
 
 A few options to get `llama.cpp` installed on your machine:

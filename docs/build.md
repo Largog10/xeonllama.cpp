@@ -40,6 +40,15 @@ cmake -B build
 cmake --build build --config Release
 ```
 
+For a reproducible baseline and tuning workflow on dual-socket Xeon E5 v3/v4 systems, see the [Xeon E5 performance guide](./xeon-e5/README.md).
+
+For the CPU-only Xeon E5 target, make the backend choice explicit:
+
+```bash
+cmake -B build -DGGML_CUDA=OFF
+cmake --build build --config Release
+```
+
 **Notes**:
 
 - For faster compilation, add the `-j` argument to run multiple jobs in parallel, or use a generator that does this automatically such as Ninja. For example, `cmake --build build --config Release -j 8` will run 8 jobs in parallel.

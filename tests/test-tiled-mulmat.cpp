@@ -652,10 +652,16 @@ static void print_mmid_table(int64_t K, int64_t R, int64_t n_experts, int64_t k,
 
 int main(int argc, char ** argv) {
     bool run_bench = false;
+    bool run_bench_mmid_q4k = false;
+    bool run_bench_kquants = false;
     bool run_fuzz = false;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--bench") == 0) {
             run_bench = true;
+        } else if (strcmp(argv[i], "--bench-mmid-q4k") == 0) {
+            run_bench_mmid_q4k = true;
+        } else if (strcmp(argv[i], "--bench-kquants") == 0) {
+            run_bench_kquants = true;
         } else if (strcmp(argv[i], "--fuzz") == 0) {
             run_fuzz = true;
         } else {
@@ -801,7 +807,40 @@ int main(int argc, char ** argv) {
     // benchmark: std (use_ref) vs repack (CPU_REPACK buffer) vs tiled kernel, over all tiled
     // types. std is timed with use_ref=true (bypasses the tiled gate); tiled and repack with
     // use_ref=false. Errors are vs the vec-only reference (use_ref).
-    if (run_bench) {
+    if (run_bench_mmid_q4k) {
+        const bench_row_mmid row = bench_mul_mat_id(backend, 1024, 1024, 8, 8, 1, 1, GGML_TYPE_Q4_K);
+        print_mmid_table(1024, 1024, 8, 8, 1, 1, &row, 1);
+    } else if (run_bench_kquants) {
+        const ggml_type kq_types[] = { GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K };
+        const size_t n_kq = sizeof(kq_types) / sizeof(kq_types[0]);
+        struct { int64_t M, N, K; } d_shapes[] = {
+            { 4096, 4096, 64 },
+            { 4096, 4096, 16 },
+            { 4096, 4096,  8 },
+            { 4096, 4096,  1 },
+        };
+        for (size_t s = 0; s < sizeof(d_shapes) / sizeof(d_shapes[0]); ++s) {
+            bench_row rows[n_kq];
+            for (size_t i = 0; i < n_kq; ++i) {
+                rows[i] = bench_three_way(backend, d_shapes[s].M, d_shapes[s].N, d_shapes[s].K, kq_types[i]);
+            }
+            print_bench_table(d_shapes[s].M, d_shapes[s].N, d_shapes[s].K, rows, n_kq);
+        }
+        struct { int64_t K, R, E, k, b_slots, batch; } m_shapes[] = {
+            { 1024, 1024, 8, 8, 1,  1 },
+            { 2048, 2048, 8, 8, 1,  1 },
+            { 1024, 1024, 4, 2, 1, 16 },
+        };
+        for (size_t s = 0; s < sizeof(m_shapes) / sizeof(m_shapes[0]); ++s) {
+            bench_row_mmid rows[n_kq];
+            for (size_t i = 0; i < n_kq; ++i) {
+                rows[i] = bench_mul_mat_id(backend, m_shapes[s].K, m_shapes[s].R, m_shapes[s].E,
+                                           m_shapes[s].k, m_shapes[s].b_slots, m_shapes[s].batch, kq_types[i]);
+            }
+            print_mmid_table(m_shapes[s].K, m_shapes[s].R, m_shapes[s].E, m_shapes[s].k,
+                             m_shapes[s].b_slots, m_shapes[s].batch, rows, n_kq);
+        }
+    } else if (run_bench) {
         printf("Starting benchmark runs.\n");
         const ggml_type bench_types[] = { GGML_TYPE_Q2_K, GGML_TYPE_Q3_K, GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K,
                                           GGML_TYPE_IQ4_XS, GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S,

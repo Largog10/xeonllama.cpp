@@ -4,6 +4,7 @@
 #include "ggml.h"
 #include "gguf.h"
 #include "llama-hparams.h"
+#include "llama-impl.h"
 #include "llama.h"
 
 #include <algorithm>
@@ -14,6 +15,67 @@
 #include <future>
 #include <regex>
 #include <unordered_set>
+#if defined(__linux__)
+#include <sys/stat.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
+
+static void xeon_mbind_tensor_rows(struct ggml_tensor * t) {
+#if defined(__linux__) && defined(SYS_mbind)
+    if (!llama_xeon_numa_distribute() || t == nullptr || t->data == nullptr) {
+        return;
+    }
+    if (t->ne[1] < 16 || ggml_nbytes(t) < 65536) {
+        return;
+    }
+    static int n_nodes = -1;
+    if (n_nodes < 0) {
+        int n = 0;
+        struct stat st;
+        char path[64];
+        while (n < 64) {
+            snprintf(path, sizeof(path), "/sys/devices/system/node/node%d", n);
+            if (stat(path, &st) != 0) break;
+            ++n;
+        }
+        n_nodes = n;
+    }
+    if (n_nodes <= 1) {
+        return;
+    }
+
+    const int64_t ne1    = t->ne[1];
+    const int64_t n_sl   = (t->ne[2] > 0 ? t->ne[2] : 1) * (t->ne[3] > 0 ? t->ne[3] : 1);
+    const size_t  row_sz = t->nb[1];
+    const size_t  sl_sz  = (size_t) ne1 * row_sz;
+    if (row_sz == 0 || sl_sz * (size_t) n_sl != ggml_nbytes(t)) {
+        return;
+    }
+
+    constexpr size_t page_sz   = 4096;
+    constexpr int    mpol_bind = 2;
+    char * base = (char *) t->data;
+    for (int64_t sl = 0; sl < n_sl; ++sl) {
+        char * sl_base = base + (size_t) sl * sl_sz;
+        for (int nd = 0; nd < n_nodes; ++nd) {
+            const int64_t r0 = (ne1 * nd) / n_nodes;
+            const int64_t r1 = (ne1 * (nd + 1)) / n_nodes;
+            if (r1 <= r0) continue;
+            uintptr_t addr = (uintptr_t) (sl_base + (size_t) r0 * row_sz);
+            size_t    len  = (size_t) (r1 - r0) * row_sz;
+            uintptr_t beg  = (addr + page_sz - 1) & ~(page_sz - 1);
+            uintptr_t end  = (addr + len) & ~(page_sz - 1);
+            if (end > beg) {
+                unsigned long nodemask = 1UL << nd;
+                syscall(SYS_mbind, (void *) beg, (unsigned long) (end - beg), mpol_bind, &nodemask, 64UL, 0UL);
+            }
+        }
+    }
+#else
+    GGML_UNUSED(t);
+#endif
+}
 
 static const size_t kiB = 1024;
 static const size_t MiB = 1024*kiB;
@@ -1928,6 +1990,7 @@ bool llama_model_loader::load_all_data(
             const auto & file = files.at(weight->idx);
 
             if (ggml_backend_buffer_is_host(cur->buffer)) {
+                xeon_mbind_tensor_rows(cur);
                 file->seek(weight->offs, SEEK_SET);
                 file->read_raw(cur->data, n_size);
                 if (check_tensors) {

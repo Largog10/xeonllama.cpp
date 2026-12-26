@@ -1,0 +1,61 @@
+{
+  "timestamp_utc": "2026-12-22T18:48:07.142198+00:00",
+  "url": "http://127.0.0.1:18080/completion",
+  "prompt": "Explain in one short paragraph why memory bandwidth matters during CPU transformer token generation.",
+  "n_predict_requested": 96,
+  "temperature": 0,
+  "seed": 1,
+  "results": [
+    {
+      "run": 1,
+      "wall_seconds": 29.013,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1074.351,
+        "prompt_per_token_ms": 268.58775,
+        "prompt_per_second": 3.7231779930395184,
+        "predicted_n": 96,
+        "predicted_ms": 27898.792,
+        "predicted_per_token_ms": 293.67149473684213,
+        "predicted_per_second": 3.4051653562634536
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    },
+    {
+      "run": 2,
+      "wall_seconds": 28.615,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 918.814,
+        "prompt_per_token_ms": 229.7035,
+        "prompt_per_second": 4.353438236683377,
+        "predicted_n": 96,
+        "predicted_ms": 27694.05,
+        "predicted_per_token_ms": 291.51631578947365,
+        "predicted_per_second": 3.430339730014209
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    },
+    {
+      "run": 3,
+      "wall_seconds": 28.689,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 915.185,
+        "prompt_per_token_ms": 228.79625,
+        "prompt_per_second": 4.370701005807569,
+        "predicted_n": 96,
+        "predicted_ms": 27771.978,
+        "predicted_per_token_ms": 292.3366105263158,
+        "predicted_per_second": 3.420714217762955
+      },
+      "tokens_predicted": 96,
+      "stop_type": "limit"
+    }
+  ]
+}

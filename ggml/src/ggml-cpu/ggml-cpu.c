@@ -563,6 +563,8 @@ static inline void ggml_thread_cpu_relax(void) {;}
 struct ggml_numa_node {
     uint32_t cpus[GGML_NUMA_MAX_CPUS]; // hardware threads on this node
     uint32_t n_cpus;
+    uint32_t phys_cpus[GGML_NUMA_MAX_CPUS]; // one logical CPU per physical core on this node
+    uint32_t n_phys_cpus;
 };
 
 struct ggml_numa_nodes {
@@ -710,11 +712,27 @@ void ggml_numa_init(enum ggml_numa_strategy numa_flag) {
         struct ggml_numa_node * node = &g_state.numa.nodes[n];
         GGML_PRINT_DEBUG("CPUs on node %u:", n);
         node->n_cpus = 0;
+        node->n_phys_cpus = 0;
         for (uint32_t c = 0; c < g_state.numa.total_cpus; ++c) {
             rv = snprintf(path, sizeof(path), "/sys/devices/system/node/node%u/cpu%u", n, c);
             GGML_ASSERT(rv > 0 && (unsigned)rv < sizeof(path));
             if (stat(path, &st) == 0) {
                 node->cpus[node->n_cpus++] = c;
+                // Identify primary logical CPU of each physical core to avoid SMT sibling collisions
+                bool is_primary = true;
+                char sib_path[256];
+                snprintf(sib_path, sizeof(sib_path), "/sys/devices/system/cpu/cpu%u/topology/thread_siblings_list", c);
+                FILE * sf = fopen(sib_path, "r");
+                if (sf != NULL) {
+                    unsigned int first_sib = c;
+                    if (fscanf(sf, "%u", &first_sib) == 1 && first_sib != c) {
+                        is_primary = false;
+                    }
+                    fclose(sf);
+                }
+                if (is_primary && node->n_phys_cpus < GGML_NUMA_MAX_CPUS) {
+                    node->phys_cpus[node->n_phys_cpus++] = c;
+                }
                 GGML_PRINT_DEBUG(" %u", c);
             }
         }
@@ -2373,7 +2391,7 @@ static void ggml_compute_forward(struct ggml_compute_params * params, struct ggm
 
 // Android's libc implementation "bionic" does not support setting affinity
 #if defined(__gnu_linux__)
-static void set_numa_thread_affinity(int thread_n) {
+static void set_numa_thread_affinity(int thread_n, int n_threads) {
     if (!ggml_is_numa()) {
         return;
     }
@@ -2384,8 +2402,14 @@ static void set_numa_thread_affinity(int thread_n) {
 
     switch(g_state.numa.numa_strategy) {
         case GGML_NUMA_STRATEGY_DISTRIBUTE:
-            // run thread on node_num thread_n / (threads per node)
-            node_num = thread_n % g_state.numa.n_nodes;
+            // Assign contiguous blocks of threads to each NUMA node so thread-id
+            // row partitioning aligns with NUMA memory placement (e.g. 0..7 -> node 0, 8..15 -> node 1).
+            node_num = (n_threads > 0)
+                ? (thread_n * (int) g_state.numa.n_nodes) / n_threads
+                : (thread_n % (int) g_state.numa.n_nodes);
+            if (node_num >= (int) g_state.numa.n_nodes) {
+                node_num = (int) g_state.numa.n_nodes - 1;
+            }
             break;
         case GGML_NUMA_STRATEGY_ISOLATE:
             // run thread on current_node
@@ -2406,8 +2430,31 @@ static void set_numa_thread_affinity(int thread_n) {
 
     cpu_set_t * cpus = CPU_ALLOC(g_state.numa.total_cpus);
     CPU_ZERO_S(setsize, cpus);
-    for (size_t i = 0; i < node->n_cpus; ++i) {
-        CPU_SET_S(node->cpus[i], setsize, cpus);
+    if (g_state.numa.numa_strategy == GGML_NUMA_STRATEGY_DISTRIBUTE && n_threads > 0 && node->n_phys_cpus > 0) {
+        // Compute thread range assigned to this node and pin 1:1 to distinct physical cores when possible
+        int n_nodes = (int) g_state.numa.n_nodes;
+        int first_t = 0;
+        int count_t = 0;
+        for (int t = 0; t < n_threads; ++t) {
+            int tn = (t * n_nodes) / n_threads;
+            if (tn >= n_nodes) tn = n_nodes - 1;
+            if (tn == node_num) {
+                if (count_t == 0) first_t = t;
+                ++count_t;
+            }
+        }
+        int local_idx = thread_n - first_t;
+        if (count_t <= (int) node->n_phys_cpus && local_idx >= 0 && local_idx < (int) node->n_phys_cpus) {
+            CPU_SET_S(node->phys_cpus[local_idx], setsize, cpus);
+        } else {
+            for (size_t i = 0; i < node->n_cpus; ++i) {
+                CPU_SET_S(node->cpus[i], setsize, cpus);
+            }
+        }
+    } else {
+        for (size_t i = 0; i < node->n_cpus; ++i) {
+            CPU_SET_S(node->cpus[i], setsize, cpus);
+        }
     }
 
     rv = pthread_setaffinity_np(pthread_self(), setsize, cpus);
@@ -2441,7 +2488,7 @@ static void clear_numa_thread_affinity(void) {
 #else
 // TODO: Windows etc.
 // (the linux implementation may also work on BSD, someone should test)
-static void set_numa_thread_affinity(int thread_n) { UNUSED(thread_n);  }
+static void set_numa_thread_affinity(int thread_n, int n_threads) { UNUSED(thread_n); UNUSED(n_threads); }
 static void clear_numa_thread_affinity(void) {}
 #endif
 
@@ -3308,15 +3355,16 @@ static thread_ret_t ggml_graph_compute_thread(void * data) {
     const struct ggml_cgraph * cgraph = tp->cgraph;
     const struct ggml_cplan  * cplan  = tp->cplan;
 
+    const int nth = atomic_load_explicit(&tp->n_graph, memory_order_relaxed) & GGML_THREADPOOL_N_THREADS_MASK;
 #ifdef GGML_USE_CPU_RISCV64_SPACEMIT
     ggml_backend_cpu_riscv64_spacemit_set_numa_thread_affinity(state->ith);
 #else
-    set_numa_thread_affinity(state->ith);
+    set_numa_thread_affinity(state->ith, nth);
 #endif
 
     struct ggml_compute_params params = {
         /*.ith        =*/ state->ith,
-        /*.nth        =*/ atomic_load_explicit(&tp->n_graph, memory_order_relaxed) & GGML_THREADPOOL_N_THREADS_MASK,
+        /*.nth        =*/ nth,
         /*.wsize      =*/ cplan->work_size,
         /*.wdata      =*/ cplan->work_data,
         /*.threadpool =*/ tp,

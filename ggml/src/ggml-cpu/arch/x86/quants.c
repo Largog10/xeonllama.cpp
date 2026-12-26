@@ -2363,13 +2363,12 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
 
 #if defined __AVX2__
 
-    const __m256i m4 = _mm256_set1_epi8(0xF);
-    const __m128i mzero = _mm_setzero_si128();
-    const __m256i mone  = _mm256_set1_epi8(1);
+    const __m256i m4  = _mm256_set1_epi8(0xF);
+    const __m256i m10 = _mm256_set1_epi8(0x10);
+    const __m256i m20 = _mm256_set1_epi8(0x20);
 
     __m256 acc = _mm256_setzero_ps();
-
-    float summs = 0.f;
+    __m128 acc_m = _mm_setzero_ps();
 
     for (int i = 0; i < nb; ++i) {
         const uint8_t * GGML_RESTRICT q5 = x[i].qs;
@@ -2390,35 +2389,34 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
         const __m256i q8sums = _mm256_loadu_si256((const __m256i*)y[i].bsums);
         const __m128i q8s = _mm_hadd_epi16(_mm256_extracti128_si256(q8sums, 0), _mm256_extracti128_si256(q8sums, 1));
         const __m128i prod = _mm_madd_epi16(_mm256_extracti128_si256(mins_and_scales, 1), q8s);
-        const __m128i hsum = _mm_hadd_epi32(_mm_hadd_epi32(prod, mzero), mzero);
-        summs += dmin * _mm_extract_epi32(hsum, 0);
+        acc_m = _mm_fmadd_ps(_mm_set1_ps(dmin), _mm_cvtepi32_ps(prod), acc_m);
 
         const __m128i sc128  = _mm256_extracti128_si256(mins_and_scales, 0);
         const __m256i scales = MM256_SET_M128I(sc128, sc128);
 
+        // Chain-free high-bit extraction: load qh once, shift into bit 4 (0x10) / bit 5 (0x20)
+        // with independent shifts for each 64-element pair.
         const __m256i hbits = _mm256_loadu_si256((const __m256i*)x[i].qh);
-        __m256i hmask = mone;
+        const __m256i hb_p0 = _mm256_slli_epi16(hbits, 4); // bits 0,1 -> 4,5
+        const __m256i hb_p1 = _mm256_slli_epi16(hbits, 2); // bits 2,3 -> 4,5
+        const __m256i hb_p2 = hbits;                       // bits 4,5 -> 4,5
+        const __m256i hb_p3 = _mm256_srli_epi16(hbits, 2); // bits 6,7 -> 4,5
+        const __m256i hb_pairs[4] = { hb_p0, hb_p1, hb_p2, hb_p3 };
 
         __m256i sumi = _mm256_setzero_si256();
 
-        int bit = 0;
-
         for (int j = 0; j < QK_K/64; ++j) {
-
             const __m256i scale_0 = _mm256_shuffle_epi8(scales, get_scale_shuffle_k4(2*j+0));
             const __m256i scale_1 = _mm256_shuffle_epi8(scales, get_scale_shuffle_k4(2*j+1));
 
             const __m256i q5bits = _mm256_loadu_si256((const __m256i*)q5); q5 += 32;
 
-            const __m256i q5l_0 = _mm256_and_si256(q5bits, m4);
-            const __m256i q5h_0 = _mm256_slli_epi16(_mm256_srli_epi16(_mm256_and_si256(hbits, hmask), bit++), 4);
-            const __m256i q5_0  = _mm256_add_epi8(q5l_0, q5h_0);
-            hmask = _mm256_slli_epi16(hmask, 1);
+            const __m256i hb_sh = hb_pairs[j];
+            const __m256i q5h_0 = _mm256_and_si256(hb_sh, m10);
+            const __m256i q5h_1 = _mm256_srli_epi16(_mm256_and_si256(hb_sh, m20), 1);
 
-            const __m256i q5l_1 = _mm256_and_si256(_mm256_srli_epi16(q5bits, 4), m4);
-            const __m256i q5h_1 = _mm256_slli_epi16(_mm256_srli_epi16(_mm256_and_si256(hbits, hmask), bit++), 4);
-            const __m256i q5_1  = _mm256_add_epi8(q5l_1, q5h_1);
-            hmask = _mm256_slli_epi16(hmask, 1);
+            const __m256i q5_0 = _mm256_or_si256(_mm256_and_si256(q5bits, m4), q5h_0);
+            const __m256i q5_1 = _mm256_or_si256(_mm256_and_si256(_mm256_srli_epi16(q5bits, 4), m4), q5h_1);
 
             const __m256i q8_0 = _mm256_loadu_si256((const __m256i*)q8); q8 += 32;
             const __m256i q8_1 = _mm256_loadu_si256((const __m256i*)q8); q8 += 32;
@@ -2430,7 +2428,6 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
             p16_1 = _mm256_madd_epi16(scale_1, p16_1);
 
             sumi = _mm256_add_epi32(sumi, _mm256_add_epi32(p16_0, p16_1));
-
         }
 
         __m256 vd = _mm256_set1_ps(d);
@@ -2438,7 +2435,10 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
 
     }
 
-    *s = hsum_float_8(acc) + summs;
+    acc_m = _mm_add_ps(acc_m, _mm_movehl_ps(acc_m, acc_m));
+    acc_m = _mm_add_ss(acc_m, _mm_movehdup_ps(acc_m));
+
+    *s = hsum_float_8(acc) + _mm_cvtss_f32(acc_m);
 
 #elif defined __AVX__
 

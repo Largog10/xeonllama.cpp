@@ -134,7 +134,14 @@ void llama_backend_init(void) {
     }
 }
 
+static bool g_xeon_numa_distribute = false;
+
+bool llama_xeon_numa_distribute(void) {
+    return g_xeon_numa_distribute;
+}
+
 void llama_numa_init(enum ggml_numa_strategy numa) {
+    g_xeon_numa_distribute = (numa == GGML_NUMA_STRATEGY_DISTRIBUTE);
     if (numa != GGML_NUMA_STRATEGY_DISABLED) {
         auto * dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
         GGML_ASSERT(dev && "CPU backend is not loaded");

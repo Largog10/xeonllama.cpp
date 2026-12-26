@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "label": "warmup",
+      "client_elapsed_seconds": 7.382904363999842,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 16,
+        "prompt_ms": 2523.164,
+        "prompt_per_token_ms": 157.69775,
+        "prompt_per_second": 6.341244564364424,
+        "predicted_n": 16,
+        "predicted_ms": 4830.477,
+        "predicted_per_token_ms": 322.0318,
+        "predicted_per_second": 3.1052833912675704,
+        "draft_n": 23,
+        "draft_n_accepted": 7
+      },
+      "content": " Then write a Python function `estimate_decode_time(tokens, bandwidth_gbps, model"
+    },
+    {
+      "label": "hot-1",
+      "client_elapsed_seconds": 30.540572074998636,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1113.544,
+        "prompt_per_token_ms": 278.386,
+        "prompt_per_second": 3.5921346619442067,
+        "predicted_n": 96,
+        "predicted_ms": 29424.628,
+        "predicted_per_token_ms": 309.7329263157895,
+        "predicted_per_second": 3.2285879705938845,
+        "draft_n": 117,
+        "draft_n_accepted": 54
+      },
+      "content": " Then write a Python function `estimate_decode_time(tokens, bandwidth_gbps, model_bytes)` that returns the estimated decode time in seconds for a given number of tokens, memory bandwidth in GB/s, and "
+    },
+    {
+      "label": "hot-2",
+      "client_elapsed_seconds": 31.570002263993956,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1162.665,
+        "prompt_per_token_ms": 290.66625,
+        "prompt_per_second": 3.4403719042028444,
+        "predicted_n": 96,
+        "predicted_ms": 30187.157,
+        "predicted_per_token_ms": 317.75954736842107,
+        "predicted_per_second": 3.1470336872067817,
+        "draft_n": 117,
+        "draft_n_accepted": 54
+      },
+      "content": " Then write a Python function `estimate_decode_time(tokens, bandwidth_gbps, model_bytes)` that returns the estimated decode time in seconds for a given number of tokens, memory bandwidth in GB/s, and "
+    },
+    {
+      "label": "hot-3",
+      "client_elapsed_seconds": 30.013787665986456,
+      "timings": {
+        "cache_n": 12,
+        "prompt_n": 4,
+        "prompt_ms": 1001.692,
+        "prompt_per_token_ms": 250.423,
+        "prompt_per_second": 3.993243432112865,
+        "predicted_n": 96,
+        "predicted_ms": 29010.232,
+        "predicted_per_token_ms": 305.37086315789475,
+        "predicted_per_second": 3.2747066621183865,
+        "draft_n": 117,
+        "draft_n_accepted": 54
+      },
+      "content": " Then write a Python function `estimate_decode_time(tokens, bandwidth_gbps, model_bytes)` that returns the estimated decode time in seconds for a given number of tokens, memory bandwidth in GB/s, and "
+    }
+  ]
+}
